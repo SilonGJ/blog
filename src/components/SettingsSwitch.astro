@@ -2,7 +2,7 @@
 import { Icon } from "astro-icon/components";
 ---
 
-<!-- Mouse: hover opens and leaving closes. Touch/pen: tap the button to toggle. -->
+<!-- Tap the button to toggle the panel; click outside to close. -->
 <div class="relative z-50" id="settings-switch-container">
     <button aria-label="Settings" aria-haspopup="true" class="relative btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="settings-switch">
         <Icon name="material-symbols:settings-outline-rounded" class="text-[1.25rem]"></Icon>
@@ -37,7 +37,6 @@ import {
 
 const settingsSwitch = document.getElementById("settings-switch");
 const settingsPanel = document.getElementById("settings-panel");
-const container = document.getElementById("settings-switch-container");
 
 const toggles = [
 	{
@@ -47,14 +46,6 @@ const toggles = [
 	},
 	{ id: "rounded-checkbox", read: isRoundedEnabled, write: setRoundedEnabled },
 ] as const;
-
-function showPanel() {
-	settingsPanel?.classList.remove("float-panel-closed");
-}
-
-function hidePanel() {
-	settingsPanel?.classList.add("float-panel-closed");
-}
 
 function togglePanel() {
 	settingsPanel?.classList.toggle("float-panel-closed");
@@ -75,26 +66,5 @@ for (const { id, read, write } of toggles) {
 	});
 }
 
-// Track the last pointer type so touch/pen taps can toggle the panel while a
-// mouse still uses hover to open it. A touch tap also fires synthetic pointer
-// events, so opening on `pointerenter` must be limited to actual mice.
-let lastPointerType: PointerEvent["pointerType"] = "mouse";
-settingsSwitch?.addEventListener("pointerdown", (event) => {
-	lastPointerType = event.pointerType;
-});
-
-settingsSwitch?.addEventListener("pointerenter", (event) => {
-	if (event.pointerType === "mouse") showPanel();
-});
-container?.addEventListener("pointerleave", (event) => {
-	if (event.pointerType === "mouse") hidePanel();
-});
-
-settingsSwitch?.addEventListener("click", () => {
-	if (lastPointerType === "touch" || lastPointerType === "pen") {
-		togglePanel();
-	} else {
-		showPanel();
-	}
-});
+settingsSwitch?.addEventListener("click", togglePanel);
 </script>

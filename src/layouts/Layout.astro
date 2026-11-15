@@ -4,7 +4,6 @@ import "../styles/variables.css";
 import "../styles/main.css";
 import "../styles/markdown-extend.css";
 
-import ConfigCarrier from "@components/ConfigCarrier.astro";
 import { codeFontFamily, profileConfig, siteConfig } from "@/config";
 import {
 	AUTO_MODE,
@@ -37,7 +36,6 @@ const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
 
 // defines global css variables
 const configHue = siteConfig.themeColor.hue;
-const configFixed = siteConfig.themeColor.fixed;
 const enableBanner = siteConfig.banner.enable;
 
 let pageTitle: string;
@@ -116,7 +114,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
 		))}
 
 		<!-- Set the theme before the page is rendered to avoid a flash -->
-		<script is:inline data-swup-ignore-script define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue, configFixed}}>
+		<script is:inline data-swup-ignore-script define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue}}>
 			// Load the theme from local storage
 			const theme = localStorage.getItem('theme') || DEFAULT_THEME;
 			switch (theme) {
@@ -134,11 +132,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
 					}
 			}
 
-			// Load the hue from local storage
-			// (only the "hue" key is ever removed here; other keys are untouched)
-			const hue = (configFixed ? null : localStorage.getItem('hue')) || configHue;
-			if (configFixed) localStorage.removeItem('hue');
-			document.documentElement.style.setProperty('--hue', hue);
+			// The theme color is fixed by the config and cannot be changed by visitors
+			document.documentElement.style.setProperty('--hue', configHue);
 
 			// Apply stored preferences before the first paint to avoid flashing
 			// (keys must match the ones in setting-utils.ts; animations only
@@ -172,8 +167,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
 
 	</head>
 	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}>
-		<ConfigCarrier></ConfigCarrier>
 		<slot />
+
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
@@ -181,7 +176,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
 </html>
 
 <script>
-import {applyAnimationPreference, applyRoundedPreference, getHue, getStoredTheme, isAnimationsEnabled, setHue, setTheme} from "../utils/setting-utils";
+import {applyAnimationPreference, applyRoundedPreference, getStoredTheme, isAnimationsEnabled, setTheme} from "../utils/setting-utils";
 import {pathsEqual, url} from "../utils/url-utils";
 import {
 	BANNER_HEIGHT,
@@ -208,21 +203,11 @@ function setClickOutsideToClose(panel: string, ignores: string[]) {
 		panelDom!.classList.add("float-panel-closed");
 	});
 }
-setClickOutsideToClose("display-setting", ["display-setting", "display-settings-switch"])
 setClickOutsideToClose("nav-menu-panel", ["nav-menu-panel", "nav-menu-switch"])
 setClickOutsideToClose("search-panel", ["search-panel", "search-bar", "search-switch"])
 setClickOutsideToClose("settings-panel", ["settings-panel", "settings-switch"])
 
 function initButtonToggles() {
-	let settingBtn = document.getElementById("display-settings-switch");
-	if (settingBtn) {
-		settingBtn.onclick = function () {
-			let settingPanel = document.getElementById("display-setting");
-			if (settingPanel) {
-				settingPanel.classList.toggle("float-panel-closed");
-			}
-		};
-	}
 	let menuBtn = document.getElementById("nav-menu-switch");
 	if (menuBtn) {
 		menuBtn.onclick = function () {
@@ -239,10 +224,6 @@ initButtonToggles();
 function loadTheme() {
 	const theme = getStoredTheme()
 	setTheme(theme)
-}
-
-function loadHue() {
-	setHue(getHue())
 }
 
 function showBanner() {
@@ -271,7 +252,6 @@ function setupImageReveal() {
 
 function init() {
 	loadTheme();
-	loadHue();
 	applyAnimationPreference();
 	applyRoundedPreference();
 	showBanner();

@@ -69,9 +69,6 @@
         }
         &.scale-animation {
             @apply expand-animation;
-            &.current-theme-btn {
-                @apply before:scale-100 before:opacity-100 before:bg-[var(--btn-plain-bg-hover)] text-[var(--primary)]
-            }
         }
     }
     .btn-regular {
@@ -201,19 +198,10 @@ html.no-rounded *::after {
 }
 
 /* native pseudo-elements that `*::before`/`*::after` cannot reach:
- * the hue slider thumb and the scrollbar thumb.
- * NOTE: kept as separate rules — Blink drops a whole rule if any
- * selector in the list carries a `::-moz-*` pseudo-element. */
-html.no-rounded #display-setting input[type="range"]::-webkit-slider-thumb {
-    border-radius: 0 !important;
-}
-html.no-rounded #display-setting input[type="range"]::-moz-range-thumb {
-    border-radius: 0 !important;
-}
+ * the scrollbar thumb. */
 html.no-rounded ::-webkit-scrollbar-thumb {
     border-radius: 0 !important;
 }
-
 ::selection {
     background-color: var(--selection-bg)
 }

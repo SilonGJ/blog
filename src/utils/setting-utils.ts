@@ -4,33 +4,8 @@ import {
 	DEFAULT_THEME,
 	LIGHT_MODE,
 } from "@constants/constants";
-import { expressiveCodeConfig, siteConfig } from "@/config";
+import { expressiveCodeConfig } from "@/config";
 import type { LIGHT_DARK_MODE } from "@/types/config";
-
-export function getDefaultHue(): number {
-	const fallback = "250";
-	const configCarrier = document.getElementById("config-carrier");
-	return Number.parseInt(configCarrier?.dataset.hue || fallback, 10);
-}
-
-export function getHue(): number {
-	// When the theme color is fixed, the stored value is never used
-	if (siteConfig.themeColor.fixed) return getDefaultHue();
-	const stored = localStorage.getItem("hue");
-	return stored ? Number.parseInt(stored, 10) : getDefaultHue();
-}
-
-export function setHue(hue: number): void {
-	// When the theme color is fixed, never persist it
-	if (!siteConfig.themeColor.fixed) {
-		localStorage.setItem("hue", String(hue));
-	}
-	const r = document.querySelector(":root") as HTMLElement;
-	if (!r) {
-		return;
-	}
-	r.style.setProperty("--hue", String(hue));
-}
 
 export function applyThemeToDocument(theme: LIGHT_DARK_MODE): void {
 	switch (theme) {
