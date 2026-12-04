@@ -5,6 +5,9 @@ name: Production deploy
 # Actions UI. Content saves and media uploads happen many times per session, so
 # they never deploy on their own: publish them explicitly, or just wait for the
 # next code push. A push that mixes both still deploys.
+#
+# The site is built once and published twice: Cloudflare Workers is the primary
+# site, GitHub Pages is a mirror of the exact same build.
 on:
   push:
     branches: [main]
@@ -28,8 +31,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy-site:
-    name: Deploy site
+  build:
+    name: Build site
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -57,8 +60,58 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=6144
 
+      # Both deploy jobs consume this artifact, so the site is built only once.
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy-site:
+    name: Deploy site Worker
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: dist
+
       - name: Deploy site Worker
         run: pnpm deploy:site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  deploy-github-pages:
+    name: Deploy GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

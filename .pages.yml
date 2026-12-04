@@ -77,5 +77,5 @@ actions:
     confirm:
       title: 部署？
       message: |-
-        将把 main 分支（含你保存的内容）部署到生产环境。
+        将把 main 分支（含你保存的内容）同时部署到 Cloudflare 和 GitHub Pages。
       button: 部署
