@@ -170,12 +170,6 @@ export default defineConfig({
 	},
 	vite: {
 		plugins: [tailwindcss()],
-		server: {
-			// /api 转发
-			proxy: {
-				"/api": "http://localhost:8787",
-			},
-		},
 		build: {
 			rollupOptions: {
 				onwarn(warning, warn) {
