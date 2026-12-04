@@ -67,19 +67,9 @@ media:
     categories: [image]
 
 actions:
-  # Both actions are explicit on purpose: Pages CMS saves and media uploads never
-  # deploy or preview on their own, no matter how often they happen. `main` is
-  # pinned so the buttons always act on the published branch.
-  - name: preview
-    label: 预览
-    workflow: preview.yml
-    ref: main
-    confirm:
-      title: 预览？
-      message: |-
-        将重新构建预览站点（约 20 秒）。
-      button: 预览
-
+  # The action is explicit on purpose: Pages CMS saves and media uploads never
+  # deploy on their own, no matter how often they happen. `main` is pinned so
+  # the button always acts on the published branch.
   - name: deploy-production
     label: 部署
     workflow: deploy.yml
