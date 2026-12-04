@@ -66,8 +66,8 @@ jobs:
         with:
           path: dist
 
-  deploy-site:
-    name: Deploy site Worker
+  deploy-cloudflare-worker:
+    name: Deploy to Cloudflare Worker
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -99,7 +99,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
   deploy-github-pages:
-    name: Deploy GitHub Pages
+    name: Deploy to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
     permissions:
