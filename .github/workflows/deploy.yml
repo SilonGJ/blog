@@ -60,11 +60,22 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=6144
 
-      # Both deploy jobs consume this artifact, so the site is built only once.
+      # GitHub Pages consumes this artifact directly (official flow).
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+      # The Pages artifact is a tarball wrapped in a zip, so it cannot be reused
+      # as a plain directory. Pack dist ourselves for the Cloudflare job: the
+      # archive layout is then fully under our control.
+      - name: Pack site for Cloudflare
+        run: tar -czf site.tar.gz -C dist .
+      - name: Upload site archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site.tar.gz
 
   deploy-cloudflare-worker:
     name: Deploy to Cloudflare Worker
@@ -86,11 +97,20 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Download build artifact
+      - name: Download site archive
         uses: actions/download-artifact@v4
         with:
-          name: github-pages
+          name: site
           path: dist
+
+      - name: Unpack site
+        run: |
+          set -euo pipefail
+          tar -xzf dist/site.tar.gz -C dist
+          rm dist/site.tar.gz
+          # Fail loudly instead of deploying an empty site, which would 404.
+          test -f dist/index.html
+          ls dist
 
       - name: Deploy site Worker
         run: pnpm deploy:site
