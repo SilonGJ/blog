@@ -70,7 +70,7 @@ export const profileConfig: ProfileConfig = {
 		{
 			name: "Email",
 			icon: "simple-icons:maildotru",
-			url: "mailto:SilonGJ-0217@outlook.com",
+			url: "mailto:io@gj.kz.ci",
 		},
 		{
 			name: "NameMC",
